@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Ranking do Roomates: uma ficha por jogador (o nome da ficha é o ID anônimo dele).
+    match /ranking/{uid} {
+
+      // Qualquer pessoa pode VER o ranking.
+      allow read: if true;
+
+      // Só o próprio jogador cria a sua ficha, com no máximo 1 vitória.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nm','c1','c2','t','ts'])
+        && request.resource.data.nm is string && request.resource.data.nm.size() <= 16
+        && request.resource.data.c1 is int && request.resource.data.c2 is int
+        && request.resource.data.c1 >= 0 && request.resource.data.c2 >= 0
+        && request.resource.data.t == request.resource.data.c1 + request.resource.data.c2
+        && request.resource.data.t <= 1
+        && request.resource.data.ts == request.time;
+
+      // Só o próprio jogador atualiza, somando no máximo +1 vitória por vez e esperando 60 s entre uma e outra.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nm','c1','c2','t','ts'])
+        && request.resource.data.nm is string && request.resource.data.nm.size() <= 16
+        && request.resource.data.c1 is int && request.resource.data.c2 is int
+        && request.resource.data.c1 >= resource.data.c1
+        && request.resource.data.c2 >= resource.data.c2
+        && request.resource.data.t == request.resource.data.c1 + request.resource.data.c2
+        && request.resource.data.t <= resource.data.t + 1
+        && request.resource.data.ts == request.time
+        && request.time > resource.data.ts + duration.value(60, 's');
+
+      // Ninguém apaga fichas.
+      allow delete: if false;
+    }
+  }
+}

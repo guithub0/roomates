@@ -1,0 +1,9 @@
+ROOMATES - pacote para GitHub Pages + Firebase (v0.29)
+
+Arquivos:
+  index.html       o jogo
+  config.js        SEUS dados do Firebase (voce edita este)
+  firestore.rules  regras de seguranca do banco (voce cola no Firebase)
+  manifest.json, sw.js, icons/   transformam o jogo em app com a logo
+
+Siga o passo a passo da pagina que o Claude enviou na conversa.
